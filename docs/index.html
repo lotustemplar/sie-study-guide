@@ -72,6 +72,23 @@
     }
     textarea { min-height: 110px; resize: vertical; }
     .moduleTop { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .moduleButton { width: 100%; margin-top: 14px; border-radius: 16px; }
+    .lesson {
+      display: none;
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+    .lesson.open { display: block; }
+    .lesson ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); line-height: 1.6; }
+    .lesson li + li { margin-top: 8px; }
+    .practice {
+      margin-top: 14px;
+      border-radius: 16px;
+      background: rgba(125,211,252,.08);
+      border: 1px solid rgba(125,211,252,.22);
+      padding: 14px;
+    }
     .progressLine { height: 14px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.08); margin-top: 14px; }
     .progressLine span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--violet)); transition: width .25s ease; }
     .status { min-height: 24px; color: var(--green); font-weight: 750; }
@@ -206,14 +223,14 @@
 
   <script>
     const modules = [
-      ["01", "Market Basics", "Primary vs secondary markets, broker vs dealer, bid/ask/spread.", "Primary = company gets paid. Secondary = investors trade."],
-      ["02", "Products & Risks", "Common/preferred stock, funds, ETFs, REITs, DPPs, annuities.", "Ask: income, growth, safety, liquidity, taxes, risk."],
-      ["03", "Bonds", "Par, coupon, prices/yields, Treasury/muni/corporate, call risk.", "Rates up = bonds down."],
-      ["04", "Investment Companies", "Mutual funds, ETFs, open-end vs closed-end, NAV, sales charges.", "Open-end created/redeemed; closed-end trades like stock."],
-      ["05", "Options", "Calls, puts, rights, obligations, premium, strike, breakeven.", "Call up. Put down. Buyers have rights."],
-      ["06", "Trading & Orders", "Market, limit, stop, stop-limit, long/short, settlement, clearing.", "Limit controls price. Stop triggers an order."],
-      ["07", "Customer Accounts", "Cash, margin, joint, custodial, trust, retirement, discretionary.", "Who owns it, who trades it, who approves it?"],
-      ["08", "Regulation & Conduct", "SEC, FINRA, Fed, MSRB, SIPC, FDIC, AML, U4, gifts, OBA.", "SEC = regulator. FINRA = SRO. SIPC ≠ FDIC."]
+      ["01", "Market Basics", "Primary vs secondary markets, broker vs dealer, bid/ask/spread.", "Primary = company gets paid. Secondary = investors trade.", ["Primary market: issuer sells new securities and receives the money.", "Secondary market: investors trade existing securities with other investors.", "Broker acts as agent; dealer acts as principal.", "Bid = buyer price. Ask = seller price. Spread = difference."], "A company sells brand-new shares in an IPO. Who receives the sale proceeds?"],
+      ["02", "Products & Risks", "Common/preferred stock, funds, ETFs, REITs, DPPs, annuities.", "Ask: income, growth, safety, liquidity, taxes, risk.", ["Common stock is ownership with voting rights and growth potential.", "Preferred stock is equity that behaves more like income: fixed dividend, priority over common.", "Bonds are debt: the issuer borrows and promises interest plus principal.", "Risk questions often test matching the product to the investor's goal."], "Which product usually gives voting rights: common stock or preferred stock?"],
+      ["03", "Bonds", "Par, coupon, prices/yields, Treasury/muni/corporate, call risk.", "Rates up = bonds down.", ["Par is usually $1,000 for corporate bonds.", "Coupon rate tells annual interest based on par.", "Current yield = annual interest divided by current market price.", "Premium bond: price above par. Discount bond: price below par."], "If market interest rates rise, what usually happens to existing bond prices?"],
+      ["04", "Investment Companies", "Mutual funds, ETFs, open-end vs closed-end, NAV, sales charges.", "Open-end created/redeemed; closed-end trades like stock.", ["Open-end mutual funds are priced once daily at NAV.", "ETFs trade intraday on exchanges like stocks.", "Closed-end funds have a fixed number of shares and can trade at a premium or discount.", "Breakpoints are sales-charge discounts for larger mutual fund purchases."], "Which trades intraday: a traditional open-end mutual fund or an ETF?"],
+      ["05", "Options", "Calls, puts, rights, obligations, premium, strike, breakeven.", "Call up. Put down. Buyers have rights.", ["Call buyer has the right to buy and is bullish.", "Put buyer has the right to sell and is bearish.", "Option sellers/writers have obligations.", "Call breakeven = strike + premium. Put breakeven = strike − premium."], "A buyer of a put is generally bullish or bearish?"],
+      ["06", "Trading & Orders", "Market, limit, stop, stop-limit, long/short, settlement, clearing.", "Limit controls price. Stop triggers an order.", ["Market orders prioritize execution, not price.", "Limit orders set the worst acceptable price.", "Stop orders become market orders after the stop price is triggered.", "Stop-limit orders become limit orders after the stop price is triggered."], "Which order type controls price: market or limit?"],
+      ["07", "Customer Accounts", "Cash, margin, joint, custodial, trust, retirement, discretionary.", "Who owns it, who trades it, who approves it?", ["Cash accounts require full payment by settlement.", "Margin accounts involve borrowing and require a margin agreement.", "Discretionary accounts require written authorization before discretionary trading.", "Custodial accounts are controlled by the custodian for the minor's benefit."], "What is needed before a representative can choose trades without asking each time?"],
+      ["08", "Regulation & Conduct", "SEC, FINRA, Fed, MSRB, SIPC, FDIC, AML, U4, gifts, OBA.", "SEC = regulator. FINRA = SRO. SIPC ≠ FDIC.", ["SEC is the federal securities regulator.", "FINRA is the broker-dealer self-regulatory organization.", "SIPC protects customers if a brokerage firm fails; it does not protect against market loss.", "AML rules are about identifying and reporting suspicious activity."], "Which protects bank deposits: SIPC or FDIC?"]
     ];
     const flashcards = [
       ["Most heavily tested SIE section?", "Products and Their Risks: 44%, or 33 scored questions."],
@@ -233,13 +250,25 @@
       renderProgress();
     }
     function renderModules() {
-      document.getElementById("moduleGrid").innerHTML = modules.map(([id,title,focus,trick]) => `
+      document.getElementById("moduleGrid").innerHTML = modules.map(([id,title,focus,trick,bullets,question]) => `
         <article class="card">
           <div class="moduleTop"><span class="pill">${id}</span><label class="inline"><input type="checkbox" data-module="${id}" ${state.done[id] ? "checked" : ""}> Done</label></div>
           <h3>${title}</h3><p>${focus}</p><div class="memory">Memory hook: ${trick}</div>
+          <button class="secondary moduleButton" data-open="${id}" type="button">Open lesson</button>
+          <div class="lesson" id="lesson-${id}">
+            <h3>What FINRA wants you to know</h3>
+            <ul>${bullets.map(item => `<li>${item}</li>`).join("")}</ul>
+            <div class="practice"><b>Practice:</b> ${question}<br><span class="muted">Answer it out loud before checking this module off.</span></div>
+          </div>
         </article>`).join("");
       document.querySelectorAll("[data-module]").forEach(box => box.addEventListener("change", e => {
         state.done[e.target.dataset.module] = e.target.checked; saveLocal();
+      }));
+      document.querySelectorAll("[data-open]").forEach(button => button.addEventListener("click", e => {
+        const id = e.target.dataset.open;
+        const lesson = document.getElementById(`lesson-${id}`);
+        const isOpen = lesson.classList.toggle("open");
+        e.target.textContent = isOpen ? "Close lesson" : "Open lesson";
       }));
     }
     function renderCards() {
