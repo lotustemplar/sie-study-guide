@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dark SIE Study System</title>
+  <meta name="description" content="Dark-mode FINRA SIE study hub with progress tracking and GitHub Gist sync." />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070a12;
+      --panel: rgba(15, 23, 42, .86);
+      --panel2: rgba(21, 32, 55, .97);
+      --text: #eef4ff;
+      --muted: #9fb0cc;
+      --border: rgba(148, 163, 184, .22);
+      --accent: #7dd3fc;
+      --violet: #c084fc;
+      --gold: #fbbf24;
+      --rose: #fb7185;
+      --green: #86efac;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top left, rgba(125, 211, 252, .22), transparent 36rem),
+        radial-gradient(circle at top right, rgba(192, 132, 252, .15), transparent 32rem),
+        linear-gradient(180deg, #070a12 0%, #0b1020 50%, #050812 100%);
+      color: var(--text);
+    }
+    main { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 42px 0 72px; }
+    .hero, .panel {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      box-shadow: 0 24px 90px rgba(0,0,0,.38);
+      backdrop-filter: blur(18px);
+    }
+    .hero { min-height: 520px; border-radius: 34px; padding: clamp(30px, 6vw, 76px); display: grid; align-content: center; }
+    .eyebrow, .label { color: var(--accent); font-size: .78rem; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { max-width: 940px; margin: 10px 0 20px; font-size: clamp(3rem, 7vw, 6.6rem); line-height: .92; letter-spacing: -.07em; }
+    h2 { margin: 8px 0 0; font-size: clamp(1.8rem, 4vw, 3.35rem); line-height: 1; letter-spacing: -.045em; }
+    h3 { margin: 0 0 10px; }
+    p { color: var(--muted); line-height: 1.62; }
+    a { color: inherit; }
+    .hero p { max-width: 790px; font-size: clamp(1.05rem, 2vw, 1.32rem); }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .button, button {
+      border: 0; border-radius: 999px; padding: 12px 17px; background: var(--text); color: #06101f;
+      font-weight: 850; text-decoration: none; cursor: pointer;
+    }
+    .button.secondary, button.secondary { background: rgba(255,255,255,.08); color: var(--text); border: 1px solid var(--border); }
+    .panel { margin-top: 24px; border-radius: 28px; padding: clamp(22px, 4vw, 38px); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card, details, .week, .trap, .syncBox {
+      border: 1px solid var(--border); border-radius: 22px; background: var(--panel2); padding: 20px;
+    }
+    .big { color: var(--accent); font-size: 3rem; font-weight: 950; letter-spacing: -.07em; }
+    .pill { display: inline-block; padding: 6px 9px; border: 1px solid var(--border); border-radius: 999px; color: var(--accent); font-size: .72rem; font-weight: 900; letter-spacing: .08em; }
+    .memory, .warning { margin-top: 16px; border-left: 3px solid var(--gold); border-radius: 12px; background: rgba(251,191,36,.09); padding: 12px 14px; color: #fde68a; line-height: 1.5; }
+    .warning { border-color: var(--rose); color: #fecdd3; background: rgba(251,113,133,.09); }
+    table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 18px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 12px; text-align: left; vertical-align: top; }
+    th { color: var(--accent); font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; }
+    summary { cursor: pointer; font-weight: 850; line-height: 1.45; }
+    details[open] { border-color: rgba(125,211,252,.55); }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: #38bdf8; }
+    textarea, input[type="text"], input[type="password"] {
+      width: 100%; border: 1px solid var(--border); border-radius: 14px; background: rgba(2,6,23,.7);
+      color: var(--text); padding: 12px; outline: none;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .moduleTop { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .progressLine { height: 14px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.08); margin-top: 14px; }
+    .progressLine span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--violet)); transition: width .25s ease; }
+    .status { min-height: 24px; color: var(--green); font-weight: 750; }
+    .muted { color: var(--muted); }
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .inline { display: flex; align-items: center; gap: 10px; }
+    .small { font-size: .92rem; }
+    @media (max-width: 700px) {
+      main { width: min(100% - 20px, 1180px); padding-top: 20px; }
+      .hero { border-radius: 24px; min-height: 420px; }
+      th, td { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">FINRA SIE • dark-mode study system</div>
+      <h1>Study anywhere. Keep your place. Pass the SIE.</h1>
+      <p>
+        A low-glare, high-contrast study hub built around the current FINRA SIE outline.
+        Your progress saves in this browser automatically, and the GitHub Gist Sync box can carry it between devices.
+      </p>
+      <div class="actions">
+        <a class="button" href="#modules">Start studying</a>
+        <a class="button secondary" href="#sync">Set up sync</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="label">Current FINRA map</div>
+      <h2>Spend the most time where FINRA spends the most questions.</h2>
+      <div class="grid" style="margin-top:22px">
+        <article class="card"><div class="big">16%</div><h3>Capital Markets</h3><p>12 scored questions: markets, issuers, regulators, economic basics.</p></article>
+        <article class="card"><div class="big">44%</div><h3>Products & Risks</h3><p>33 scored questions: stocks, bonds, funds, ETFs, options, annuities, risks.</p></article>
+        <article class="card"><div class="big">31%</div><h3>Trading, Accounts & Conduct</h3><p>23 scored questions: orders, settlement, customer accounts, prohibited practices.</p></article>
+        <article class="card"><div class="big">9%</div><h3>Regulatory Framework</h3><p>7 scored questions: SEC, FINRA, MSRB, SIPC, FDIC, records and registration basics.</p></article>
+      </div>
+      <p class="small">Source checked: FINRA SIE exam page and FINRA SIE Content Outline, © 2024. Exam: 75 scored questions, 10 unscored pretest questions, 1h45m, 70 passing score.</p>
+    </section>
+
+    <section class="panel" id="sync">
+      <div class="label">Cross-device saving</div>
+      <h2>GitHub Gist Sync</h2>
+      <p>
+        GitHub Pages is static, so it cannot store your progress by itself. This page can sync progress to a private GitHub Gist.
+        On a new device, paste the same token and Gist ID, then press “Load from GitHub.”
+      </p>
+      <div class="split">
+        <div class="syncBox">
+          <h3>1. Connect</h3>
+          <p class="small">Use a GitHub token with <b>gist</b> permission. It stays in your browser only.</p>
+          <label class="small">GitHub token</label>
+          <input id="token" type="password" placeholder="ghp_... or github_pat_..." autocomplete="off" />
+          <label class="small">Gist ID</label>
+          <input id="gistId" type="text" placeholder="Leave blank to create a private sync gist" />
+          <div class="actions">
+            <button id="saveSettings">Save settings</button>
+            <button class="secondary" id="createGist">Create private Gist</button>
+          </div>
+          <p id="syncStatus" class="status"></p>
+        </div>
+        <div class="syncBox">
+          <h3>2. Sync</h3>
+          <p class="small">This syncs completed modules, opened flashcards, quiz notes, and your mistake log.</p>
+          <div class="actions">
+            <button id="pushSync">Save to GitHub</button>
+            <button class="secondary" id="pullSync">Load from GitHub</button>
+          </div>
+          <p class="small muted">Tip: after creating a Gist, copy the Gist ID and save it somewhere safe for your phone/tablet.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="modules">
+      <div class="label">Modules</div>
+      <h2>Check off modules as you finish them.</h2>
+      <div class="progressLine"><span id="progressBar"></span></div>
+      <p id="progressText" class="small"></p>
+      <div class="grid" id="moduleGrid" style="margin-top:22px"></div>
+    </section>
+
+    <section class="panel">
+      <div class="label">Bonds</div>
+      <h2>The bond relationship you must know cold.</h2>
+      <div class="card" style="margin-top:18px">
+        <h3>Rates UP = bond prices DOWN</h3>
+        <p>If new bonds pay higher rates, older lower-coupon bonds become less attractive, so their prices usually fall.</p>
+        <div class="warning">EXAM TRAP: Coupon rate uses par value. Current yield uses current market price.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="label">Options</div>
+      <h2>Four-position framework</h2>
+      <table style="margin-top:18px">
+        <thead><tr><th>Position</th><th>Bias</th><th>Investor has</th><th>Breakeven</th></tr></thead>
+        <tbody>
+          <tr><td>Buy call</td><td>Bullish</td><td>Right to buy</td><td>Strike + premium</td></tr>
+          <tr><td>Sell call</td><td>Bearish/neutral</td><td>Obligation to sell</td><td>Strike + premium</td></tr>
+          <tr><td>Buy put</td><td>Bearish</td><td>Right to sell</td><td>Strike − premium</td></tr>
+          <tr><td>Sell put</td><td>Bullish/neutral</td><td>Obligation to buy</td><td>Strike − premium</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="label">Stop — answer without looking</div>
+      <h2>Active recall flashcards</h2>
+      <div class="grid" id="cards" style="margin-top:22px"></div>
+    </section>
+
+    <section class="panel">
+      <div class="label">5-week plan</div>
+      <h2>1.5–2 hours per day</h2>
+      <div class="grid" style="margin-top:22px">
+        <article class="week"><h3>Week 1</h3><p><b>Learn:</b> Market structure, capital markets, regulators, basic product map.</p><p><b>Questions:</b> 25–40/day.</p></article>
+        <article class="week"><h3>Week 2</h3><p><b>Learn:</b> Stocks, bonds, yields, risks, product comparisons.</p><p><b>Questions:</b> 35–50/day.</p></article>
+        <article class="week"><h3>Week 3</h3><p><b>Learn:</b> Funds, ETFs, options framework, accounts.</p><p><b>Questions:</b> 40–60/day.</p></article>
+        <article class="week"><h3>Week 4</h3><p><b>Learn:</b> Trading, orders, prohibited practices, AML, numbers.</p><p><b>Questions:</b> 50–75/day.</p></article>
+        <article class="week"><h3>Week 5</h3><p><b>Learn:</b> Mixed review, weak-area repair, final cram sheets.</p><p><b>Questions:</b> 75+ mixed/day.</p></article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="label">Mistake log</div>
+      <h2>Your wrong answers are the map.</h2>
+      <p>Write what fooled you, not just the right answer. This saves locally and syncs through Gist.</p>
+      <textarea id="mistakes" placeholder="Question Topic | What I Answered | Correct Concept | Why I Got Fooled | Memory Trick | Review Date"></textarea>
+    </section>
+  </main>
+
+  <script>
+    const modules = [
+      ["01", "Market Basics", "Primary vs secondary markets, broker vs dealer, bid/ask/spread.", "Primary = company gets paid. Secondary = investors trade."],
+      ["02", "Products & Risks", "Common/preferred stock, funds, ETFs, REITs, DPPs, annuities.", "Ask: income, growth, safety, liquidity, taxes, risk."],
+      ["03", "Bonds", "Par, coupon, prices/yields, Treasury/muni/corporate, call risk.", "Rates up = bonds down."],
+      ["04", "Investment Companies", "Mutual funds, ETFs, open-end vs closed-end, NAV, sales charges.", "Open-end created/redeemed; closed-end trades like stock."],
+      ["05", "Options", "Calls, puts, rights, obligations, premium, strike, breakeven.", "Call up. Put down. Buyers have rights."],
+      ["06", "Trading & Orders", "Market, limit, stop, stop-limit, long/short, settlement, clearing.", "Limit controls price. Stop triggers an order."],
+      ["07", "Customer Accounts", "Cash, margin, joint, custodial, trust, retirement, discretionary.", "Who owns it, who trades it, who approves it?"],
+      ["08", "Regulation & Conduct", "SEC, FINRA, Fed, MSRB, SIPC, FDIC, AML, U4, gifts, OBA.", "SEC = regulator. FINRA = SRO. SIPC ≠ FDIC."]
+    ];
+    const flashcards = [
+      ["Most heavily tested SIE section?", "Products and Their Risks: 44%, or 33 scored questions."],
+      ["When rates rise, what usually happens to existing bond prices?", "They fall. Rates up = bonds down."],
+      ["Who receives money in a primary market transaction?", "The issuer/company."],
+      ["What does a call buyer want?", "The stock to rise above strike plus premium."],
+      ["Market vs limit order?", "Market seeks execution. Limit controls price."],
+      ["SIPC vs FDIC?", "SIPC protects brokerage customers if a broker-dealer fails; FDIC protects bank deposits."]
+    ];
+    const storageKey = "sie-study-progress-v1";
+    const settingsKey = "sie-study-sync-settings-v1";
+    let state = JSON.parse(localStorage.getItem(storageKey) || '{"done":{},"cards":{},"mistakes":""}');
+
+    function saveLocal() {
+      state.mistakes = document.getElementById("mistakes").value;
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      renderProgress();
+    }
+    function renderModules() {
+      document.getElementById("moduleGrid").innerHTML = modules.map(([id,title,focus,trick]) => `
+        <article class="card">
+          <div class="moduleTop"><span class="pill">${id}</span><label class="inline"><input type="checkbox" data-module="${id}" ${state.done[id] ? "checked" : ""}> Done</label></div>
+          <h3>${title}</h3><p>${focus}</p><div class="memory">Memory hook: ${trick}</div>
+        </article>`).join("");
+      document.querySelectorAll("[data-module]").forEach(box => box.addEventListener("change", e => {
+        state.done[e.target.dataset.module] = e.target.checked; saveLocal();
+      }));
+    }
+    function renderCards() {
+      document.getElementById("cards").innerHTML = flashcards.map(([front,back], i) => `
+        <details data-card="${i}" ${state.cards[i] ? "open" : ""}><summary>${front}</summary><p>${back}</p></details>`).join("");
+      document.querySelectorAll("[data-card]").forEach(card => card.addEventListener("toggle", e => {
+        state.cards[e.target.dataset.card] = e.target.open; saveLocal();
+      }));
+    }
+    function renderProgress() {
+      const complete = Object.values(state.done).filter(Boolean).length;
+      const pct = Math.round((complete / modules.length) * 100);
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("progressText").textContent = `${complete}/${modules.length} modules complete (${pct}%).`;
+    }
+    function loadSettings() {
+      const settings = JSON.parse(localStorage.getItem(settingsKey) || "{}");
+      document.getElementById("token").value = settings.token || "";
+      document.getElementById("gistId").value = settings.gistId || "";
+    }
+    function getSettings() {
+      return { token: document.getElementById("token").value.trim(), gistId: document.getElementById("gistId").value.trim() };
+    }
+    function setStatus(msg, bad=false) {
+      const el = document.getElementById("syncStatus");
+      el.textContent = msg;
+      el.style.color = bad ? "#fecdd3" : "#86efac";
+    }
+    async function createGist() {
+      const settings = getSettings();
+      if (!settings.token) return setStatus("Paste a GitHub token with gist permission first.", true);
+      const res = await fetch("https://api.github.com/gists", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${settings.token}`, "Accept": "application/vnd.github+json" },
+        body: JSON.stringify({ description: "SIE Study System progress sync", public: false, files: { "sie-progress.json": { content: JSON.stringify(state, null, 2) } } })
+      });
+      if (!res.ok) return setStatus("Could not create Gist. Check token permission.", true);
+      const gist = await res.json();
+      document.getElementById("gistId").value = gist.id;
+      localStorage.setItem(settingsKey, JSON.stringify({ token: settings.token, gistId: gist.id }));
+      setStatus("Private Gist created. Copy this Gist ID for your other devices: " + gist.id);
+    }
+    async function pushSync() {
+      saveLocal();
+      const settings = getSettings();
+      if (!settings.token || !settings.gistId) return setStatus("Token and Gist ID are required.", true);
+      const res = await fetch(`https://api.github.com/gists/${settings.gistId}`, {
+        method: "PATCH",
+        headers: { "Authorization": `Bearer ${settings.token}`, "Accept": "application/vnd.github+json" },
+        body: JSON.stringify({ files: { "sie-progress.json": { content: JSON.stringify(state, null, 2) } } })
+      });
+      setStatus(res.ok ? "Saved to GitHub." : "Could not save to GitHub. Check token/Gist ID.", !res.ok);
+    }
+    async function pullSync() {
+      const settings = getSettings();
+      if (!settings.token || !settings.gistId) return setStatus("Token and Gist ID are required.", true);
+      const res = await fetch(`https://api.github.com/gists/${settings.gistId}`, { headers: { "Authorization": `Bearer ${settings.token}`, "Accept": "application/vnd.github+json" } });
+      if (!res.ok) return setStatus("Could not load from GitHub. Check token/Gist ID.", true);
+      const gist = await res.json();
+      const file = gist.files["sie-progress.json"];
+      if (!file) return setStatus("This Gist does not contain sie-progress.json.", true);
+      state = JSON.parse(file.content);
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      document.getElementById("mistakes").value = state.mistakes || "";
+      renderModules(); renderCards(); renderProgress();
+      setStatus("Loaded progress from GitHub.");
+    }
+    document.getElementById("mistakes").value = state.mistakes || "";
+    document.getElementById("mistakes").addEventListener("input", saveLocal);
+    document.getElementById("saveSettings").addEventListener("click", () => { localStorage.setItem(settingsKey, JSON.stringify(getSettings())); setStatus("Sync settings saved in this browser."); });
+    document.getElementById("createGist").addEventListener("click", createGist);
+    document.getElementById("pushSync").addEventListener("click", pushSync);
+    document.getElementById("pullSync").addEventListener("click", pullSync);
+    loadSettings(); renderModules(); renderCards(); renderProgress();
+  </script>
+</body>
+</html>
